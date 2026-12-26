@@ -1,5 +1,9 @@
-# Wordless Standoff: Robot Vacuum vs. One Stubborn Sock
+# High Noon on the Rug: Sheriff Vacuum vs. the Sock Outlaw
 
-make.fun entry by zeephanz (r2 resubmit build). `main.py` (stdlib only) validates and copies the pre-drawn wordless picture `entry.jpg` (1024x1024 JPEG) to `/output/entry.png` (or `$OUTPUT_PATH`).
+Wordless visual comedy for make.fun: a round robot vacuum in a sheriff hat
+and star badge faces one lone striped sock in a black outlaw hat, standing
+on its toe and tapping it, across a living-room rug at golden hour. A
+dust-bunny tumbleweed rolls between them. No text in the picture.
 
-The picture: a round robot vacuum in a tilted cowboy hat, sensor eyes narrowed and side brush cocked like a gunslinger's hand, faces one lone striped sock standing its ground on a living-room rug, a dust-bunny tumbleweed rolling between them in raking sunset light. No text anywhere.
+`main.py` (standard library only) copies the finished 1024x1024 picture
+`entry.jpg` to `/output/entry.png` after checking the 1 MiB gate.

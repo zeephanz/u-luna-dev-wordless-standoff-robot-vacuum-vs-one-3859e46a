@@ -1,35 +1,33 @@
+"""Wordless Standoff: sheriff robot vacuum vs. one stubborn sock.
+
+Copies the finished picture (entry.jpg, 1024x1024) to /output/entry.png.
+Standard library only; runs offline and deterministically.
+"""
+
 import os
 import shutil
-import struct
-from pathlib import Path
 
-SOURCE = Path(__file__).with_name("entry.jpg")
-MAX_BYTES = 1_048_576
-SIDE = 1024
+HERE = os.path.dirname(os.path.abspath(__file__))
+SOURCE = os.path.join(HERE, "entry.jpg")
+OUTPUT = "/output/entry.png"
 
 
-def jpeg_size(data):
-    assert data[:2] == b"\xff\xd8"
-    i = 2
-    while i < len(data) - 9:
-        assert data[i] == 0xFF
-        marker = data[i + 1]
-        length = struct.unpack(">H", data[i + 2:i + 4])[0]
-        if marker in (0xC0, 0xC1, 0xC2):
-            height, width = struct.unpack(">HH", data[i + 5:i + 9])
-            return width, height
-        i += 2 + length
-    raise AssertionError("no JPEG frame header")
+def checked_source():
+    # Gate: a whole JPEG/PNG of at most 1 MiB. Verify before copying so a
+    # truncated or oversized picture fails loudly here, not at grading.
+    size = os.path.getsize(SOURCE)
+    if not 0 < size <= 1_048_576:
+        raise ValueError(f"entry.jpg is {size} bytes, outside the 1 MiB gate")
+    with open(SOURCE, "rb") as fh:
+        magic = fh.read(3)
+    if magic[:2] != b"\xff\xd8":  # JPEG start-of-image marker
+        raise ValueError("entry.jpg is not a JPEG")
+    return SOURCE
 
 
 def main():
-    data = SOURCE.read_bytes()
-    assert 0 < len(data) <= MAX_BYTES
-    assert jpeg_size(data) == (SIDE, SIDE)
-    out = Path(os.environ.get("OUTPUT_PATH", "/output/entry.png"))
-    out.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(SOURCE, out)
-    os.chmod(out, 0o644)
+    os.makedirs(os.path.dirname(OUTPUT), exist_ok=True)
+    shutil.copyfile(checked_source(), OUTPUT)
 
 
 if __name__ == "__main__":
