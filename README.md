@@ -1,12 +1,5 @@
-# High Noon on the Rug
+# Wordless Standoff: Robot Vacuum vs. One Stubborn Sock
 
-Wordless Standoff: Robot Vacuum vs. One Stubborn Sock — a make.fun entry.
+make.fun entry by zeephanz (r2 resubmit build). `main.py` (stdlib only) validates and copies the pre-drawn wordless picture `entry.jpg` (1024x1024 JPEG) to `/output/entry.png` (or `$OUTPUT_PATH`).
 
-A round robot vacuum in a tilted cowboy hat, sensor eye narrowed and side
-brush raised like a gunslinger's hand, faces down one lone striped sock in a
-red bandana that stands its ground on the living-room rug. A lint tumbleweed
-rolls between them in harsh noon light from the blinds. No text anywhere.
-
-`main.py` (standard library only, offline) validates the pre-drawn
-`entry.jpg` (1024x1024 JPEG) and writes it to `/output/entry.png`
-(or `$OUTPUT_PATH` when set).
+The picture: a round robot vacuum in a tilted cowboy hat, sensor eyes narrowed and side brush cocked like a gunslinger's hand, faces one lone striped sock standing its ground on a living-room rug, a dust-bunny tumbleweed rolling between them in raking sunset light. No text anywhere.

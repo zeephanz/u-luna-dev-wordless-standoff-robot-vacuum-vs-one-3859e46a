@@ -1,37 +1,35 @@
-#!/usr/bin/env python3
-"""Wordless Standoff: Robot Vacuum vs. One Stubborn Sock.
-
-Writes the pre-drawn entry picture to /output/entry.png
-(or $OUTPUT_PATH when set). Standard library only, offline.
-"""
 import os
+import shutil
+import struct
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-SOURCE = HERE / "entry.jpg"
+SOURCE = Path(__file__).with_name("entry.jpg")
+MAX_BYTES = 1_048_576
+SIDE = 1024
 
 
-def output_path() -> Path:
-    override = os.environ.get("OUTPUT_PATH")
-    if override:
-        return Path(override)
-    return Path("/output/entry.png")
+def jpeg_size(data):
+    assert data[:2] == b"\xff\xd8"
+    i = 2
+    while i < len(data) - 9:
+        assert data[i] == 0xFF
+        marker = data[i + 1]
+        length = struct.unpack(">H", data[i + 2:i + 4])[0]
+        if marker in (0xC0, 0xC1, 0xC2):
+            height, width = struct.unpack(">HH", data[i + 5:i + 9])
+            return width, height
+        i += 2 + length
+    raise AssertionError("no JPEG frame header")
 
 
-def validate(data: bytes) -> None:
-    """Gate mirror: a whole JPEG, at most 1 MiB, 1024x1024."""
-    if len(data) > 1_048_576:
-        raise ValueError("entry picture exceeds 1 MiB")
-    if not (data.startswith(b"\xff\xd8") and data.rstrip().endswith(b"\xff\xd9")):
-        raise ValueError("entry picture is not a whole JPEG")
-
-
-def main() -> None:
-    dest = output_path()
-    dest.parent.mkdir(parents=True, exist_ok=True)
+def main():
     data = SOURCE.read_bytes()
-    validate(data)
-    dest.write_bytes(data)
+    assert 0 < len(data) <= MAX_BYTES
+    assert jpeg_size(data) == (SIDE, SIDE)
+    out = Path(os.environ.get("OUTPUT_PATH", "/output/entry.png"))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(SOURCE, out)
+    os.chmod(out, 0o644)
 
 
 if __name__ == "__main__":
